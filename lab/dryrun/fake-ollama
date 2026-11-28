@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+# Fake ollama CLI for dry runs: state in $FAKE_OLLAMA_STATE (JSON name -> [id, size])
+import json, os, sys
+f = os.environ.get("FAKE_OLLAMA_STATE", os.path.expanduser("~/.fake-ollama.json"))
+st = json.load(open(f)) if os.path.exists(f) else {}
+a = sys.argv[1:]
+def save(): json.dump(st, open(f, "w"))
+if not a: print("Usage: ollama [command]"); sys.exit(0)
+c = a[0]
+if c in ("list", "ls"):
+    print(f"{'NAME':<16}{'ID':<16}{'SIZE':<10}MODIFIED")
+    for n, (i, s) in st.items(): print(f"{n:<16}{i:<16}{s:<10}3 hours ago")
+elif c in ("rm", "remove", "delete"):
+    for n in a[1:]:
+        if n in st: del st[n]; print(f"deleted '{n}'")
+        else: print(f"Error: model '{n}' not found", file=sys.stderr); save(); sys.exit(1)
+    save()
+elif c == "cp":
+    src, dst = a[1], a[2]
+    if src not in st: print(f"Error: model '{src}' not found", file=sys.stderr); sys.exit(1)
+    st[dst] = [st[src][0][:6] + "beef01", st[src][1]]; save(); print(f"copied '{src}' to '{dst}'")
+elif c == "ps": print("NAME    ID    SIZE    PROCESSOR    CONTEXT    UNTIL")
+elif c == "show": print("  Model\n    architecture    llama") if a[1] in st else sys.exit(1)
+else: print(f"fake ollama: {c} not supported", file=sys.stderr); sys.exit(1)

@@ -1,0 +1,21 @@
+{
+ "about": "Context window per backend, recorded on each result (lab.py run_conditions). Recorded from the lab server's command lines and llama.cpp models.ini, 2026-11-25. Add yours here before sending runs.",
+ "http://127.0.0.1:8000/v1": {
+  "name": "FastFlowLM 1.0.12 (NPU), flm serve --ctx-len 65536",
+  "ctx": 65536
+ },
+ "http://127.0.0.1:8080/v1": {
+  "name": "llama.cpp router (GPU), ~/models.ini",
+  "ctx": null,
+  "models": {
+   "qwen3.6:35B": 131072,
+   "gemma4:26B": 262144,
+   "qwen2.5-coder:7B": 32768,
+   "gemma4:4B": 131072
+  }
+ },
+ "http://127.0.0.1:8081/v1": {
+  "name": "llama.cpp (GPU), second server for the NPU queue's tail, lab-gpu/bench-models.ini: Q4_K_M, gpt-oss MXFP4",
+  "ctx": 65536
+ }
+}

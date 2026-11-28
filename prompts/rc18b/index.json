@@ -1,0 +1,56 @@
+[
+ {
+  "id": "linux-opencode-3tools",
+  "sha": "e1a8c36c0114",
+  "lines": 90,
+  "chars": 12085
+ },
+ {
+  "id": "linux-pi-2tools",
+  "sha": "82844f5735ba",
+  "lines": 82,
+  "chars": 11235
+ },
+ {
+  "id": "linux-pi-3remove",
+  "sha": "a04c5f6ac9c0",
+  "lines": 94,
+  "chars": 11973
+ },
+ {
+  "id": "linux-bash-notools",
+  "sha": "a54a21151c6a",
+  "lines": 67,
+  "chars": 6843
+ },
+ {
+  "id": "mac-chat",
+  "sha": "5fe18ef7c0aa",
+  "lines": 65,
+  "chars": 4995
+ },
+ {
+  "id": "mac-agent-no-tools",
+  "sha": "fa517ca03536",
+  "lines": 62,
+  "chars": 6498
+ },
+ {
+  "id": "mac-opencode-codex",
+  "sha": "4c634175c4e9",
+  "lines": 87,
+  "chars": 10412
+ },
+ {
+  "id": "win-bash-codex",
+  "sha": "5585874affed",
+  "lines": 82,
+  "chars": 9771
+ },
+ {
+  "id": "linux-pi-grouped",
+  "sha": "4a8b866baaf2",
+  "lines": 86,
+  "chars": 9370
+ }
+]

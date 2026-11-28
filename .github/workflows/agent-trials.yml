@@ -1,0 +1,161 @@
+# Real-agent trials of the cleanup prompt. Started by hand (Actions → Run workflow).
+#
+# Each job is one agent × one model on a fresh Ubuntu runner:
+# Ollama with the model under test (and cheap copies of smollm2:135m standing
+# in for the scenario's other models), the agent itself (OpenCode or Pi,
+# pinned), the coding tools' config files in $HOME, and ShuffLLM built from
+# app_ref to render the prompts. lab/drive.py plays the user turn
+# by turn and scores each run with the prompt lab's checks against the real
+# end state. The runner is thrown away afterwards, which is why real
+# deletions are fine here and nowhere else.
+#
+# Results: the job summary has the scoreboard; the "trials-<agent>-<model>"
+# artifact has results.jsonl (lab.py report format), the prompts and every
+# transcript. Runners have no GPU: keep to small models (4B-ish), and expect
+# a few minutes per turn.
+name: Agent trials
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_ref:
+        description: ShuffLLM branch, tag or commit whose prompt is tested
+        default: main
+      agents:
+        description: Agents, comma-separated (opencode, pi)
+        default: opencode,pi
+      models:
+        description: Ollama models, comma-separated
+        default: gemma4:e4b
+      scenarios:
+        description: Lab scenario ids (agent-mode Linux ones run; see lab/scenarios.json)
+        default: linux-opencode-3tools,linux-pi-2tools,linux-pi-3remove,linux-bash-notools
+      runs:
+        description: Runs per scenario
+        default: "1"
+      context:
+        description: Ollama context length (32768 = the setup results stand for; 4096 = a CPU-only default)
+        default: "32768"
+      ab:
+        description: 'PROMPT_AB override for the prompt, e.g. {"absPaths":false}; empty for the build default'
+        default: ""
+      opencode_version:
+        default: 2.2.7
+      pi_version:
+        default: 1.6.1
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          AGENTS: ${{ inputs.agents }}
+          MODELS: ${{ inputs.models }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          split = lambda v: [x.strip() for x in v.split(",") if x.strip()]
+          agents = [a for a in split(os.environ["AGENTS"]) if a in ("opencode", "pi")]
+          inc = [{"agent": a, "model": m} for a in agents for m in split(os.environ["MODELS"])]
+          print("matrix=" + json.dumps({"include": inc}))
+          EOF
+
+  trial:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      MODEL: ${{ matrix.model }}
+      AGENT: ${{ matrix.agent }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out ShuffLLM (the app whose prompt is tested)
+        uses: actions/checkout@v4
+        with:
+          repository: gabrlknght/shuffllm
+          ref: ${{ inputs.app_ref }}
+          path: app
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: app/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache Ollama models
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-${{ matrix.model }}-smollm2-v1
+
+      - name: Ollama, with the model under test
+        env:
+          CTX: ${{ inputs.context }}
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          # our own server, as this user, so the models land in the cache path
+          sudo systemctl stop ollama || true
+          OLLAMA_CONTEXT_LENGTH="$CTX" OLLAMA_HOST=127.0.0.1:11434 nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull smollm2:135m
+          ollama pull "$MODEL"
+          ollama list
+
+      - name: Install ${{ matrix.agent }}
+        env:
+          OC_VERSION: ${{ inputs.opencode_version }}
+          PI_VERSION: ${{ inputs.pi_version }}
+        run: |
+          if [ "$AGENT" = opencode ]; then
+            curl -fsSL https://opencode.ai/v2/install | bash -s -- --version "$OC_VERSION" --no-modify-path
+            echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+            "$HOME/.opencode/bin/opencode" --version
+          else
+            npm install -g --ignore-scripts "@earendil-works/pi-coding-agent@$PI_VERSION"
+            pi --version
+          fi
+
+      - name: Build and start the app (for the prompts)
+        run: |
+          (cd app && go build -o "$RUNNER_TEMP/shuffllm" .)
+          DB_DIR="$RUNNER_TEMP/data" PORT=9899 NO_BROWSER=1 APP_WINDOW=0 OLLAMA_URL=off \
+            nohup "$RUNNER_TEMP/shuffllm" > "$RUNNER_TEMP/app.log" 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:9899/api/version >/dev/null && break; sleep 0.2; done
+
+      - name: Run the trials
+        env:
+          LAB_DISPOSABLE: "1"
+          SCENARIOS: ${{ inputs.scenarios }}
+          RUNS: ${{ inputs.runs }}
+          AB: ${{ inputs.ab }}
+        run: |
+          python3 -I lab/drive.py --agent "$AGENT" --model "$MODEL" --scenarios "$SCENARIOS" \
+            --runs "$RUNS" --app http://127.0.0.1:9899 --ab "$AB" --out trial-out
+
+      - name: Scoreboard
+        if: always()
+        run: |
+          if [ -f trial-out/results.jsonl ]; then
+            python3 -I lab/lab.py report --out trial-out >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No results: see the Run the trials step." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cp "$RUNNER_TEMP/ollama.log" "$RUNNER_TEMP/app.log" trial-out/ 2>/dev/null || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trials-${{ matrix.agent }}-${{ strategy.job-index }}
+          path: trial-out
+          retention-days: 30

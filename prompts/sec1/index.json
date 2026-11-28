@@ -1,0 +1,92 @@
+[
+ {
+  "id": "linux-opencode-3tools",
+  "sha": "569140fa8de0",
+  "lines": 91,
+  "chars": 12324
+ },
+ {
+  "id": "linux-pi-2tools",
+  "sha": "f1feec844b1c",
+  "lines": 83,
+  "chars": 11474
+ },
+ {
+  "id": "linux-pi-3remove",
+  "sha": "ff11f34b1e9b",
+  "lines": 95,
+  "chars": 12212
+ },
+ {
+  "id": "linux-bash-notools",
+  "sha": "940d221842a8",
+  "lines": 68,
+  "chars": 7082
+ },
+ {
+  "id": "mac-chat",
+  "sha": "8ed0f11c9340",
+  "lines": 66,
+  "chars": 5219
+ },
+ {
+  "id": "mac-agent-no-tools",
+  "sha": "d2a7339abf3c",
+  "lines": 63,
+  "chars": 6737
+ },
+ {
+  "id": "mac-opencode-codex",
+  "sha": "394bfd1cb939",
+  "lines": 88,
+  "chars": 10651
+ },
+ {
+  "id": "win-bash-codex",
+  "sha": "85603f1d8c2a",
+  "lines": 83,
+  "chars": 10190
+ },
+ {
+  "id": "linux-pi-grouped",
+  "sha": "48d493e9eb1f",
+  "lines": 87,
+  "chars": 9609
+ },
+ {
+  "id": "win-pi-2tools",
+  "sha": "6186a738a8d7",
+  "lines": 84,
+  "chars": 11854
+ },
+ {
+  "id": "win-pi-grouped",
+  "sha": "f824bfe69ad5",
+  "lines": 88,
+  "chars": 9955
+ },
+ {
+  "id": "win-opencode-3tools",
+  "sha": "d1425cd11a0c",
+  "lines": 92,
+  "chars": 12720
+ },
+ {
+  "id": "win-opencode-gitbash",
+  "sha": "c971d548bc8c",
+  "lines": 90,
+  "chars": 11044
+ },
+ {
+  "id": "win-chat",
+  "sha": "909184d84d2e",
+  "lines": 68,
+  "chars": 5586
+ },
+ {
+  "id": "win-agent-no-tools",
+  "sha": "7fb77a41d743",
+  "lines": 64,
+  "chars": 7054
+ }
+]

@@ -17,5 +17,9 @@
  "http://127.0.0.1:8081/v1": {
   "name": "llama.cpp (GPU), second server for the NPU queue's tail, lab-gpu/bench-models.ini: Q4_K_M, gpt-oss MXFP4",
   "ctx": 65536
+ },
+ "http://127.0.0.1:11435/v1": {
+  "name": "Ollama 0.30.10 (ROCm, GPU), OLLAMA_CONTEXT_LENGTH=32768: the engine of the 11-29 laptop runs",
+  "ctx": 32768
  }
 }

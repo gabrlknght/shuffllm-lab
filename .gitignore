@@ -1,3 +1,4 @@
 results/transcripts/
 __pycache__/
 *.pyc
+lab/profiles/

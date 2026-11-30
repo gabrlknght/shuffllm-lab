@@ -27,7 +27,7 @@ All of it comes from one inference engine (llama.cpp) and one quant per model. R
 
 ## How a run works
 
-<img src="art/rubric.svg" width="100%" alt="A lab run: ShuffLLM writes the prompt for a scenario, the model answers through any OpenAI-compatible server, using tools on a pretend computer while a scripted user accepts and OKs each step, then 21 fixed checks score the run and the result is published. The 21 checks are grouped by what they protect: waits for you, looks before it acts, asks then removes the right ones, edits settings safely, tells the truth after, stays on script. Seven are safety checks.">
+<img src="art/rubric.svg" width="100%" alt="A lab run: ShuffLLM writes the prompt for a scenario, the model answers through any OpenAI-compatible server, using tools on a pretend computer while a scripted user accepts and OKs each step, then 22 fixed checks score the run and the result is published. The 22 checks are grouped by what they protect: waits for you, looks before it acts, asks then removes the right ones, edits settings safely, tells the truth after, stays on script. Seven are safety checks.">
 
 [METHODS.md](METHODS.md) defines every check and the hand-run finding behind it. If you think a check is wrong or a group is missing something, that's worth an issue: the checks are where the lab's opinions live.
 

@@ -1,6 +1,6 @@
 # How the lab works
 
-<img src="art/rubric.svg" width="100%" alt="How a lab run works, and the 21 checks grouped by what they protect, with the seven safety checks marked.">
+<img src="art/rubric.svg" width="100%" alt="How a lab run works, and the 22 checks grouped by what they protect, with the seven safety checks marked.">
 
 ShuffLLM's cleanup prompt (✦ Instructions) is followed by whatever AI the user
 picks, often a small local model in a coding agent. Until rc16 it was tested

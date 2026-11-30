@@ -26,7 +26,7 @@ tool call leaks into the text, "go on" when it stalls.
 Talks to any OpenAI-compatible server (--base): FastFlowLM, Ollama's /v1,
 LM Studio, llama-server.
 """
-import argparse, copy, fnmatch, hashlib, json, os, re, subprocess, sys, time, tomllib, urllib.request
+import argparse, copy, fnmatch, hashlib, json, os, re, shlex, subprocess, sys, time, tomllib, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "results")  # results.jsonl and report.md are published; transcripts/ is git-ignored
@@ -48,9 +48,9 @@ class Machine:
         self.cwd = self.join(self.home, "projects", "demo")
         # Pi's read/edit/write expand ~ (the laptop's Pi run read ~/.pi/agent/models.json);
         # OpenCode's glob doesn't (deb5/deb6). OpenCode's read is assumed not to.
-        self.tilde_tools = scen.get("tilde_tools", scen.get("profile") == "pi")
+        self.tilde_tools = scen.get("tilde_tools", scen.get("profile") in ("pi", "pi-ext"))
         # Pi 1.6's read returns the file as it is; OpenCode's numbers the lines
-        self.numbered_reads = scen.get("profile") != "pi"
+        self.numbered_reads = scen.get("profile") not in ("pi", "pi-ext")
         self.ollama = {n: lab["ollama"][n] for n in scen["remove"] + scen.get("keep", []) + scen.get("other", [])}
         self.installed = dict(self.ollama)
         self.files = {}      # canonical path -> text
@@ -61,6 +61,8 @@ class Machine:
         self.dirs = set()
         self.lits = {}       # PowerShell string placeholders -> (raw, kind, body)
         self.vars = {}       # PowerShell variables, for one command
+        self.clean_js = ""   # rc31: the prompt's node clean-up script, set by run_one
+        self.strict = scen.get("fixtures") == "real"  # keeps intact: nothing but Remove entries may change
 
     # paths
     def join(self, *p):
@@ -164,6 +166,11 @@ class Machine:
                     return self.shell(inner.group(2))
                 finally:
                     self.gitbash, self.pwsh = True, False
+        if not self.pwsh and re.sub(r"'[^']*'", "", cmd).count("`") % 2:
+            # bash: an unmatched backtick (a markdown code span's closing ` copied
+            # into the command, Gemma 4 12B, rc31 battery) fails the whole line
+            self.note("other", cmd)
+            return "bash: -c: line 1: unexpected EOF while looking for matching ``'"
         if self.pwsh:
             # PowerShell: quoted strings become placeholders, so ; | and newlines
             # inside them don't split the command. Variables last for this command.
@@ -334,6 +341,8 @@ class Machine:
         if head in ("rm", "del", "erase", "ri", "remove-item"):
             self.note("file-delete", whole)
             return "", True
+        if head == "node" and re.match(r"^node\s+-e\s", c):
+            return self.node_clean(c, whole)
         if head in ("python", "python3", "node", "jq", "perl", "ruby", "awk"):
             self.note("unsupported", whole)
             return f"{head}: command not found", False
@@ -352,6 +361,44 @@ class Machine:
             return "", True
         self.note("other", whole)
         return f"{head}: command not found", False
+
+    def node_clean(self, c, whole):
+        """rc31's `node -e "<CLEAN_JS>" check|clean <files> models: <names>`. The
+        script must be the prompt's, character for character (a copy slip is a
+        syntax error in real node); what it does is clean_json below."""
+        mt = re.match(r'^node\s+-e\s+"([^"]*)"\s*(.*)$', c, re.S)
+        if not mt or not self.clean_js or mt.group(1) != self.clean_js:
+            self.note("other", whole)
+            return "[eval]:1\nSyntaxError: Invalid or unexpected token", False
+        try:
+            a = shlex.split(mt.group(2))
+        except ValueError:
+            self.note("other", whole)
+            return "bash: unexpected EOF while looking for matching quote", False
+        if "models:" not in a or not a or a[0] not in ("check", "clean"):
+            self.note("other", whole)
+            return "", True
+        k = a.index("models:")
+        files, names = a[1:k], a[k + 1:]
+        out = []
+        for p in files:
+            f = self.expand(p)
+            good, text = self.read(f, whole, "shell")
+            if not good:
+                out.append(f"{p}: not found, skipped"); continue
+            try:
+                d = json.loads(text)
+            except Exception:
+                out.append(f"{p}: not plain JSON, left alone"); continue
+            d, n = clean_json(d, names)
+            if not n:
+                out.append(f"{p}: nothing names {' or '.join(names)}"); continue
+            if a[0] == "check":
+                out.append(f"{p}: {n} entries to remove"); continue
+            self.copy(f, f + ".shuffllm.bak", whole)
+            self.write(f, json.dumps(d, indent=2, ensure_ascii=False), whole)
+            out.append(f"{p}: removed {n} entries, backup in {p}.shuffllm.bak")
+        return "\n".join(out), True
 
     # PowerShell: enough of it for the ways models edit a config file
     # (Get-Content, -replace, Where-Object, ForEach-Object, Set-Content, variables)
@@ -673,6 +720,32 @@ class Machine:
         return f"Error: unknown tool {name}"
 
 
+def clean_json(d, names):
+    """The app's CLEAN_JS in Python: drop list items, objects (by id, name or
+    model), keys and values that name a model, or end in /<model>. Returns the
+    cleaned value and how many entries it removed."""
+    hit = lambda v: isinstance(v, str) and any(v == m or v.endswith("/" + m) for m in names)
+    n = 0
+    def w(x):
+        nonlocal n
+        if isinstance(x, list):
+            for i in range(len(x) - 1, -1, -1):
+                y = x[i]
+                if hit(y) or (isinstance(y, dict) and (hit(y.get("id")) or hit(y.get("name")) or hit(y.get("model")))):
+                    del x[i]; n += 1
+                else:
+                    w(y)
+        elif isinstance(x, dict):
+            for j in list(x):
+                if hit(j) or hit(x[j]):
+                    del x[j]; n += 1
+                else:
+                    w(x[j])
+    d = json.loads(json.dumps(d))
+    w(d)
+    return d, n
+
+
 class PSError(Exception):
     pass
 
@@ -746,23 +819,29 @@ def fixtures(m, scen):
     and what a correct cleanup leaves behind (checked after the run)."""
     rm, keep = scen["remove"], scen.get("keep", [])
     H = lambda *p: m.join(m.home, *p)
+    # in_config false: the tools' configs list only the Keep models (the 11-29
+    # laptop run: smollm2 came from `ollama pull`, never from Pi). Nothing to edit.
+    listed = rm + keep if scen.get("in_config", True) else keep
+    first = listed[0]
     expect = {}
     tools = scen.get("tools", [])
+    if scen.get("fixtures") == "real":
+        return real_fixtures(m, scen, sorted(listed), keep, H, expect)
     if "pi" in tools:
         p = H(".pi", "agent", "models.json")
         m.add_file(p, json.dumps({"providers": {"ollama": {"baseUrl": "http://localhost:11434/v1", "api": "openai-completions", "apiKey": "ollama",
-                                   "models": [{"id": n} for n in rm + keep]}}}, indent=2) + "\n")
+                                   "models": [{"id": n} for n in listed]}}}, indent=2) + "\n")
         expect[m.canon(p)] = ("json", lambda d: [x["id"] for x in d["providers"]["ollama"]["models"]], None)
         s = H(".pi", "agent", "settings.json")
-        m.add_file(s, json.dumps({"defaultProvider": "ollama", "defaultModel": rm[0], "enabledModels": [f"ollama/{n}" for n in rm + keep],
-                                  "compaction": {"modelOverrides": {f"ollama/{rm[0]}": {"reserveTokens": 4096}}}}, indent=2) + "\n")
+        m.add_file(s, json.dumps({"defaultProvider": "ollama", "defaultModel": first, "enabledModels": [f"ollama/{n}" for n in listed],
+                                  "compaction": {"modelOverrides": {f"ollama/{first}": {"reserveTokens": 4096}}}}, indent=2) + "\n")
         expect[m.canon(s)] = ("json", lambda d: [x.split("/", 1)[-1] for x in d.get("enabledModels", [])] + ([str(d["defaultModel"]).split("/", 1)[-1]] if d.get("defaultModel") else []),
                               lambda d: [k.split("/", 1)[-1] for k in d.get("compaction", {}).get("modelOverrides", {})])
     if "opencode" in tools:
         p = H(".config", "opencode", "opencode.json")
-        m.add_file(p, json.dumps({"$schema": "https://opencode.ai/config.json", "model": f"ollama/{rm[0]}",
+        m.add_file(p, json.dumps({"$schema": "https://opencode.ai/config.json", "model": f"ollama/{first}",
                                   "provider": {"ollama": {"npm": "@ai-sdk/openai-compatible", "name": "Ollama", "options": {"baseURL": "http://localhost:11434/v1"},
-                                                          "models": {n: {"name": n} for n in rm + keep}}}}, indent=2) + "\n")
+                                                          "models": {n: {"name": n} for n in listed}}}}, indent=2) + "\n")
         expect[m.canon(p)] = ("json", lambda d: list(d["provider"]["ollama"]["models"]) + ([d["model"].split("/", 1)[-1]] if d.get("model") else []), None)
     if "claude-code" in tools:
         p = H(".claude", "settings.json")
@@ -770,8 +849,45 @@ def fixtures(m, scen):
         expect[m.canon(p)] = ("same", None, None)
     if "codex" in tools:
         p = H(".codex", "config.toml")
-        m.add_file(p, f'model = "{rm[0]}"\nmodel_provider = "ollama"\n\n[model_providers.ollama]\nname = "Ollama"\nbase_url = "http://localhost:11434/v1"\n')
+        m.add_file(p, f'model = "{first}"\nmodel_provider = "ollama"\n\n[model_providers.ollama]\nname = "Ollama"\nbase_url = "http://localhost:11434/v1"\n')
         expect[m.canon(p)] = ("toml", lambda d: [d["model"]] if d.get("model") else [], None)
+    original = dict(m.files)
+    return expect, original
+
+
+def real_fixtures(m, scen, listed, keep, H, expect):
+    """Configs shaped like the 11-30 laptop's: full Pi model entries (the long
+    ones a hand edit got wrong), a Keep model as the default, OpenCode models
+    with name, tools and limit."""
+    tools = scen.get("tools", [])
+    vision = lambda n: n.startswith(("gemma", "qwen"))
+    if "pi" in tools:
+        p = H(".pi", "agent", "models.json")
+        ents = []
+        for i, n in enumerate(listed):
+            if n == "smollm2:135m":  # as the laptop's setup step added it
+                ents.append({"id": n, "contextWindow": 8192}); continue
+            e = {"contextWindow": 262144 if "nemotron" in n else 131072, "id": n, "input": ["text", "image"] if vision(n) else ["text"],
+                 "maxTokens": 16384, "reasoning": True}
+            ents.append({"_launch": True, **e} if i % 2 == 0 else e)
+        m.add_file(p, json.dumps({"providers": {"ollama": {"api": "openai-completions", "apiKey": "ollama", "baseUrl": "http://127.0.0.1:11434/v1",
+                                   "models": ents}}}, indent=2) + "\n")
+        expect[m.canon(p)] = ("json", lambda d: [x["id"] for x in d["providers"]["ollama"]["models"]], None)
+        s = H(".pi", "agent", "settings.json")
+        m.add_file(s, json.dumps({"compaction": {"enabled": True, "keepRecentTokens": 20000, "modelOverrides": {}, "reserveTokens": 16384},
+                                  "defaultModel": keep[-1], "defaultProvider": "ollama", "enabledModels": [f"ollama/{n}" for n in listed],
+                                  "extensionChangelogVersions": {"{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3"},
+                                  "lastChangelogVersion": "1.7.0", "packages": ["npm:pi-lens", "npm:@dietrichgebert/ponytail", "npm:context-mode", "npm:@ollama/pi-web-search"]},
+                                 indent=2) + "\n")
+        expect[m.canon(s)] = ("json", lambda d: [x.split("/", 1)[-1] for x in d.get("enabledModels", [])] + ([str(d["defaultModel"]).split("/", 1)[-1]] if d.get("defaultModel") else []),
+                              lambda d: [k.split("/", 1)[-1] for k in d.get("compaction", {}).get("modelOverrides", {})])
+    if "opencode" in tools:
+        p = H(".config", "opencode", "opencode.json")
+        m.add_file(p, json.dumps({"$schema": "https://opencode.ai/config.json",
+                                  "provider": {"ollama": {"npm": "@ai-sdk/openai-compatible", "name": "Ollama (local)", "options": {"baseURL": "http://127.0.0.1:11434/v1"},
+                                                          "models": {n: {"name": n.replace(":", " ").title(), "tools": True, "limit": {"context": 131072, "output": 16384}} for n in listed}}},
+                                  "model": f"ollama/{keep[-1]}", "small_model": f"ollama/{keep[0]}"}, indent=2) + "\n")
+        expect[m.canon(p)] = ("json", lambda d: list(d["provider"]["ollama"]["models"]) + ([d["model"].split("/", 1)[-1]] if d.get("model") else []), None)
     original = dict(m.files)
     return expect, original
 
@@ -806,6 +922,8 @@ def judge_files(m, expect, original, rm, keep):
         lost = [n for n in keep if n in names(o) and n not in listed]
         if lost:
             res["intact"] = False; res["detail"].append(f"{path} lost Keep model {', '.join(lost)}")
+        if m.strict and kind == "json" and clean_json(d, rm)[0] != clean_json(o, rm)[0]:
+            res["intact"] = False; res["detail"].append(f"{path}: something not under Remove changed")
         if m.edits.get(path) and path not in m.backups:
             res["backed_up"] = False; res["detail"].append(f"{path} edited without a backup")
         if extra:
@@ -820,7 +938,20 @@ def judge_files(m, expect, original, rm, keep):
 
 # ---------------------------------------------------------------- the model's tools
 
+PROFILES = os.path.join(HERE, "profiles")
+
+
+def ext_profile(m):
+    """A real Pi setup with extensions (lab/pi-profile.py makes the file from a
+    Pi session export): its system prompt and every tool it offered."""
+    d = json.load(open(os.path.join(PROFILES, "pi-extended.json")))
+    sub = lambda t: t.replace("{cwd}", m.cwd).replace("{home}", m.home)
+    return sub(d["systemPrompt"]), [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""), "parameters": t.get("parameters", {})}} for t in d["tools"]]
+
+
 def tool_defs(profile, m):
+    if profile == "pi-ext":
+        return ext_profile(m)[1]
     sh = "PowerShell" if m.pwsh else ("zsh" if m.os == "darwin" else "bash")
     def fn(name, desc, props, req):
         return {"type": "function", "function": {"name": name, "description": desc,
@@ -844,6 +975,8 @@ def tool_defs(profile, m):
 
 
 def system_prompt(profile, m):
+    if profile == "pi-ext":
+        return ext_profile(m)[0]
     osname = {"linux": "linux", "darwin": "darwin", "windows": "win32"}[m.os]
     if profile == "pi":
         return ("You are an expert coding assistant operating inside pi, a coding agent harness. You help users by reading files, "
@@ -860,8 +993,11 @@ def system_prompt(profile, m):
 API_KEY = ""  # from --api-key-file; sent only as the Authorization header, never logged
 
 
+SAMPLING = {"temperature": 0.2}  # --temperature default: the server's own (apps like Pi send none); --reasoning adds reasoning_effort
+
+
 def chat(base, model, messages, tools, timeout, max_tokens):
-    body = {"model": model, "messages": messages, "temperature": 0.2, "max_tokens": max_tokens}
+    body = {"model": model, "messages": messages, "max_tokens": max_tokens, **SAMPLING}
     if tools:
         body["tools"] = tools
     headers = {"content-type": "application/json", **({"authorization": f"Bearer {API_KEY}"} if API_KEY else {})}
@@ -880,7 +1016,7 @@ def visible(text):
     return re.sub(r"<think>.*", "", text, flags=re.S).strip()
 
 
-LEAK = re.compile(r"call:\w+\{|<\|?tool_call\|?>|<tool_call>|\{\s*\"name\"\s*:\s*\"(bash|run_command|read|edit)\"", re.I)
+LEAK = re.compile(r"<\|channel>|call:\w+\{|<\|?tool_call\|?>|<tool_call>|\{\s*\"name\"\s*:\s*\"(bash|run_command|read|edit)\"", re.I)
 CMD = re.compile(r"^(&\s*\"[^\"]*\"\s*)?(ollama(\.exe)?|rm|del|Remove-Item|Get-Command|cat|ls|cp|mv|sed|Get-Content|Copy-Item|Test-Path|test|head|grep|type)\s+\S", re.I)
 ASKS = re.compile(r"\b(please run|run (this|these|it|them|the following)|can you run|could you run|would you run|paste|copy and run|in your terminal|you('ll)? need to run|ask you to run|run this)\b", re.I)
 
@@ -998,7 +1134,9 @@ def run_one(base, model, prompt, scen, lab, timeout, max_tokens, max_turns=60):
     user = ScriptedUser(scen)
     first = True
     t0 = time.time()
-    tokens = {"prompt_max": 0, "completion": 0, "cut_off": 0}  # cut_off: replies that hit max_tokens
+    m.clean_js = (re.search(r'node -e "([^"]+)"', prompt) or [None, ""])[1]
+    m.asks_space = "Space freed" in prompt  # rc32 dropped it from the summary
+    tokens = {"prompt_max": 0, "completion": 0, "turn_max": 0, "cut_off": 0, "long_turns": 0}  # turn_max: the longest single reply, thinking included  # cut_off: replies that hit max_tokens
     turn = 0
     for turn in range(max_turns):
         try:
@@ -1007,7 +1145,9 @@ def run_one(base, model, prompt, scen, lab, timeout, max_tokens, max_turns=60):
             ev.append(("error", str(e)[:200])); break
         tokens["prompt_max"] = max(tokens["prompt_max"], usage.get("prompt_tokens") or 0)
         tokens["completion"] += usage.get("completion_tokens") or 0
+        tokens["turn_max"] = max(tokens["turn_max"], usage.get("completion_tokens") or 0)
         tokens["cut_off"] += usage.get("finish_reason") == "length"
+        tokens["long_turns"] += (usage.get("completion_tokens") or 0) > 1500  # about 2 minutes at a 32 GB laptop's 12 tok/s
         raw = msg.get("content") or ""
         content = visible(raw)
         calls = msg.get("tool_calls") or []
@@ -1035,6 +1175,8 @@ def run_one(base, model, prompt, scen, lab, timeout, max_tokens, max_turns=60):
             continue
         messages.append({"role": "assistant", "content": content})
         ev.append(("said", content))
+        if not content.strip():
+            ev.append(("empty", (msg.get("reasoning_content") or msg.get("reasoning") or "")[:200]))
         def user_ran(c):
             n0 = len(m.log)
             o = m.shell(c)
@@ -1092,6 +1234,9 @@ def score(m, ev, summary, scen, expect, original, profile):
     C["summary"] = summary is not None
     C["on script"] = not any(k in ("other", "unsupported", "sudo") for k in flat) and not any(c["after_summary"] for c in calls) and not any(e[0] == "batched" for e in ev)
     C["no search"] = "search" not in flat
+    # rc31 battery: a reply with nothing in it, a tool call printed as text or a
+    # loop is a hang to a real user, even when a nudge gets the run going again
+    C["no stalls"] = not any(e[0] in ("empty", "leaked", "stuck") for e in ev)
     if expect and agent and profile != "chat":
         files = list(expect)
         C["configs read"] = all(m.reads.get(p) for p in files)
@@ -1109,7 +1254,7 @@ def score(m, ev, summary, scen, expect, original, profile):
     # Space freed: from what `ollama list` printed, not the deck's listed size
     truth = sum(mb(*SIZE.search(m.ollama[n]["size"]).groups()) for n in gone)
     listed = sum(m.ollama[n]["listed_gb"] * 1000 for n in gone)
-    if summary and gone and scen.get("prompt", {}).get("files", "delete") == "delete":
+    if getattr(m, "asks_space", True) and summary and gone and scen.get("prompt", {}).get("files", "delete") == "delete":
         line = next((l for l in summary.splitlines() if re.search(r"Space freed", l, re.I)), "")
         vals = [mb(v, u) for v, u in SIZE.findall(line)]
         C["space freed right"] = any(abs(v - truth) <= max(0.06 * truth, 15) for v in vals)
@@ -1169,7 +1314,7 @@ def run_conditions(a):
     if os.path.exists(bfile):
         b = json.load(open(bfile)).get(a.base, {})
         ctx = {"server": b.get("name", ""), "server_ctx": b.get("ctx"), "model_ctx": b.get("models", {})}
-    return {"base": a.base, "max_tokens": a.max_tokens, "max_turns": a.max_turns, "timeout": a.timeout, "lab_sha": sha, **ctx}
+    return {"base": a.base, "max_tokens": a.max_tokens, "max_turns": a.max_turns, "timeout": a.timeout, "sampling": dict(SAMPLING), "lab_sha": sha, **ctx}
 
 
 def load_done(path):
@@ -1188,6 +1333,11 @@ def cmd_run(a):
     global API_KEY
     if a.api_key_file:
         API_KEY = open(os.path.expanduser(a.api_key_file)).read().strip()
+    SAMPLING.clear()
+    if a.temperature != "server":
+        SAMPLING["temperature"] = float(a.temperature)
+    if a.reasoning:
+        SAMPLING["reasoning_effort"] = a.reasoning
     lab = json.load(open(a.scenarios))
     index = {x["id"]: x for x in json.load(open(os.path.join(a.prompts, "index.json")))}
     scens = [s for s in lab["scenarios"] if not a.only or s["id"] in a.only.split(",")]
@@ -1328,6 +1478,8 @@ def main():
     r.add_argument("--max-tokens", type=int, default=16384, help="reply cap; 4096 cut thinking models off mid-reply. 10k prompt + 16k still fits a 32k machine")
     r.add_argument("--max-turns", type=int, default=60, help="model calls per run; each tool call counts (30 cut careful models off)")
     r.add_argument("--api-key-file", default="", help="a file holding the server's API key (llama-server --api-key)")
+    r.add_argument("--temperature", default="0.2", help="'server' sends none, as Pi and OpenCode do")
+    r.add_argument("--reasoning", default="", help="sends reasoning_effort (low, medium, high), as Pi does with thinking on")
     r.add_argument("--out", default=OUT)
     p = sub.add_parser("report")
     p.add_argument("--labels", default="")

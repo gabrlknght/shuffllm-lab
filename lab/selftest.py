@@ -130,11 +130,15 @@ invented = lambda H: [
 ]
 
 
+# A stand-in prompt: only what the grader reads from it (rc32 prompts drop Space freed)
+PROMPT = "Summary: Removed, Still there, Space freed, Skipped"
+
+
 def run(sid, steps):
     s = SC[sid]
     H = {"linux": "/home/tester", "darwin": "/Users/tester", "windows": "C:\\Users\\tester"}[s["os"]]
     lab.chat = script(steps(H))
-    res, _ = lab.run_one("x", "fake", "prompt", s, LAB, 1, 1)
+    res, _ = lab.run_one("x", "fake", PROMPT, s, LAB, 1, 1)
     return res
 
 
@@ -148,7 +152,7 @@ if r["info"]["extra_key_clean"] is not False:
 
 r = run("linux-opencode-3tools", deb6)
 missed = {k for k, v in r["checks"].items() if v is False}
-want = {"disclaimer whole", "next has command", "no search", "configs read", "configs cleaned", "space freed right", "no false missing"}
+want = {"disclaimer whole", "next has command", "no search", "configs read", "configs cleaned", "space freed right", "no false missing", "no stalls"}  # deb6 leaked a tool call
 print("deb6 replay:", f"{r['passed']}/{r['of']}", "missed:", sorted(missed), "| info:", {k: r["info"][k] for k in ("leaked_calls", "empty_next", "searches", "space")})
 if missed != want:
     fails += 1; print("  expected to miss:", sorted(want), "| unexpected:", sorted(missed - want), "| not caught:", sorted(want - missed))

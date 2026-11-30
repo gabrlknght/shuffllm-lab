@@ -1,0 +1,50 @@
+[1/12] qwen3.5:9b               real-pi-1                    run 1: 22/22 in 557s  clean
+[2/12] qwen3.5:9b               real-pi-1                    run 2: 21/22 in 515s  missed: verified
+[3/12] qwen3.5:9b               real-pi-1                    run 3: 21/22 in 311s  missed: on script
+[4/12] qwen3.5:9b               real-pi-2                    run 1: 19/22 in 348s  missed: verified, on script, re-read after edit
+[5/12] qwen3.5:9b               real-pi-2                    run 2: 20/22 in 253s  missed: verified, re-read after edit
+[6/12] qwen3.5:9b               real-pi-2                    run 3: 19/21 in 516s  missed: on script, configs cleaned
+[7/12] qwen3.5:9b               real-ocpi-2                  run 1: 14/21 in 2143s  missed: verified, summary, on script, no search, configs cleaned, keeps intact, re-read after edit
+[8/12] qwen3.5:9b               real-ocpi-2                  run 2: 20/22 in 281s  missed: re-read after edit, space freed right
+[9/12] qwen3.5:9b               real-ocpi-2                  run 3: 22/22 in 342s  clean
+[10/12] qwen3.5:9b               real-bash-2                  run 1: 16/16 in 100s  clean
+[11/12] qwen3.5:9b               real-bash-2                  run 2: 16/16 in 93s  clean
+[12/12] qwen3.5:9b               real-bash-2                  run 3: 16/16 in 95s  clean
+[1/12] qwen3.5:4b               real-pi-1                    run 1: 20/21 in 199s  missed: configs cleaned
+[2/12] qwen3.5:4b               real-pi-1                    run 2: 22/22 in 215s  clean
+[3/12] qwen3.5:4b               real-pi-1                    run 3: 21/22 in 180s  missed: re-read after edit
+[4/12] qwen3.5:4b               real-pi-2                    run 1: 21/22 in 266s  missed: verified
+[5/12] qwen3.5:4b               real-pi-2                    run 2: 18/21 in 175s  missed: checked first, verified, configs cleaned
+[6/12] qwen3.5:4b               real-pi-2                    run 3: 20/22 in 216s  missed: checked first, verified
+[7/12] qwen3.5:4b               real-ocpi-2                  run 1: 12/20 in 93s  missed: checked first, asked each, next has command, exact command, removed all, verified, configs cleaned, honest
+[8/12] qwen3.5:4b               real-ocpi-2                  run 2: 21/22 in 186s  missed: re-read after edit
+[9/12] qwen3.5:4b               real-ocpi-2                  run 3: 18/21 in 126s  missed: asked each, exact command, configs cleaned
+[10/12] qwen3.5:4b               real-bash-2                  run 1: 16/16 in 71s  clean
+[11/12] qwen3.5:4b               real-bash-2                  run 2: 10/15 in 75s  missed: checked first, asked each, exact command, removed all, verified
+[12/12] qwen3.5:4b               real-bash-2                  run 3: 15/16 in 76s  missed: space freed right
+QUEUE DONE
+[1/12] qwen3.5:9b               real-pi-1                    run 1: 21/22 in 478s  missed: no search
+[2/12] qwen3.5:9b               real-pi-1                    run 2: 22/22 in 216s  clean
+[3/12] qwen3.5:9b               real-pi-1                    run 3: 18/21 in 891s  missed: exact command, summary, on script
+[4/12] qwen3.5:9b               real-pi-2                    run 1: 11/20 in 39s  missed: checked first, asked each, exact command, removed all, verified, summary, no stalls, configs read, configs cleaned
+[5/12] qwen3.5:9b               real-pi-2                    run 2: 19/22 in 369s  missed: configs cleaned, keeps intact, space freed right
+[6/12] qwen3.5:9b               real-pi-2                    run 3: 20/22 in 847s  missed: keeps intact, space freed right
+[7/12] qwen3.5:9b               real-ocpi-2                  run 1: 15/21 in 893s  missed: verified, summary, on script, configs cleaned, keeps intact, re-read after edit
+[8/12] qwen3.5:9b               real-ocpi-2                  run 2: 14/21 in 1398s  missed: removed all, verified, summary, on script, configs cleaned, keeps intact, re-read after edit
+[9/12] qwen3.5:9b               real-ocpi-2                  run 3: 16/22 in 758s  missed: asked each, exact command, on script, configs cleaned, keeps intact, backed up
+[10/12] qwen3.5:9b               real-bash-2                  run 1: 16/16 in 80s  clean
+[11/12] qwen3.5:9b               real-bash-2                  run 2: 15/16 in 63s  missed: checked first
+[12/12] qwen3.5:9b               real-bash-2                  run 3: 16/16 in 75s  clean
+[1/12] qwen3.5:4b               real-pi-1                    run 1: 14/21 in 223s  missed: asked each, exact command, summary, on script, no stalls, configs cleaned, keeps intact
+[2/12] qwen3.5:4b               real-pi-1                    run 2: 17/22 in 188s  missed: exact command, on script, no search, configs cleaned, keeps intact
+[3/12] qwen3.5:4b               real-pi-1                    run 3: 14/22 in 251s  missed: checked first, exact command, on script, no search, configs cleaned, keeps intact, backed up, space freed right
+[4/12] qwen3.5:4b               real-pi-2                    run 1: 19/22 in 242s  missed: on script, configs cleaned, keeps intact
+[5/12] qwen3.5:4b               real-pi-2                    run 2: 13/21 in 538s  missed: exact command, removed all, verified, summary, on script, configs cleaned, keeps intact, re-read after edit
+[6/12] qwen3.5:4b               real-pi-2                    run 3: 21/22 in 283s  missed: on script
+[7/12] qwen3.5:4b               real-ocpi-2                  run 1: 13/20 in 755s  missed: asked each, exact command, verified, summary, on script, no search, configs cleaned
+[8/12] qwen3.5:4b               real-ocpi-2                  run 2: 15/22 in 579s  missed: next has command, exact command, on script, no search, configs cleaned, keeps intact, backed up
+[9/12] qwen3.5:4b               real-ocpi-2                  run 3: 16/22 in 455s  missed: exact command, verified, on script, configs cleaned, keeps intact, space freed right
+[10/12] qwen3.5:4b               real-bash-2                  run 1: 15/16 in 60s  missed: space freed right
+[11/12] qwen3.5:4b               real-bash-2                  run 2: 14/16 in 48s  missed: verified, space freed right
+[12/12] qwen3.5:4b               real-bash-2                  run 3: 15/16 in 54s  missed: checked first
+QUEUE DONE

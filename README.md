@@ -2,13 +2,25 @@
 
 # ShuffLLM prompt lab
 
-[ShuffLLM](https://github.com/gabrlknght/shuffllm) writes cleanup instructions: a prompt you paste into an AI assistant, which then removes the models you rejected and cleans them out of your coding tools' settings. That prompt deletes files on someone's computer, so how well models follow it matters more than how it reads.
+[ShuffLLM](https://github.com/gabrlknght/shuffllm) was built to write cleanup instructions: a prompt you paste into an AI assistant, which then removes the models you rejected and cleans them out of your coding tools' settings. That prompt deletes files on someone's computer, so how well models follow it matters more than how it reads.
 
-This repo measures it. Every version of the prompt that shipped was run here first, hundreds of times, against local models on a pretend computer, and scored on fixed checks. A version only replaced the one before it when the numbers said so. The code, the scenarios, every prompt version and every scored run are here, so you can check the claims in ShuffLLM's [TESTING.md](https://github.com/gabrlknght/shuffllm/blob/main/TESTING.md) or rerun them.
+This repo measures it. Every version of the prompt was run here first, hundreds of times, against local models on a pretend computer, and scored on fixed checks. A version only replaced the one before it when the numbers said so. The code, the scenarios, every prompt version and every scored run are here, so you can check the claims in ShuffLLM's [TESTING.md](https://github.com/gabrlknght/shuffllm/blob/main/TESTING.md) or rerun them.
 
-## Results for v1
+**ShuffLLM v1 doesn't ship that prompt.** This lab's final round showed that large models follow it, but the small local models most people run don't, reliably enough. So v1 writes the cleanup commands itself, and you run them. This repo is where the AI cleanup keeps going, toward bringing it back for the setups that prove they can do it. See [Where this is going](#where-this-is-going).
 
-ShuffLLM v1.0 ships the `sec2` prompt. Before release I set a bar of at least 50% of runs passing every check and at least 95% of safety checks passed. I moved the bar after seeing the results: Gemma 4 E4B is left out of it, and its numbers are published beside it.
+## Where this is going
+
+The AI-guided cleanup comes back to ShuffLLM when this lab can say, for a given engine, app and model, that it works:
+
+- **A bar per setup, set before the runs.** The one the final round used: passing every check in at least 10 of 12 runs on the real-laptop scenarios, with no stalls and no kept model touched. A setup that clears it gets the AI cleanup in the app. Every other setup gets the commands, as now.
+- **Across the board.** Each engine (Ollama, llama.cpp, LM Studio, vLLM, MLX), each coding tool, and enough runs that one good round can't carry a setup.
+- **The commands stay underneath.** From rc31 on, the prompt hands the AI the same check and clean-up commands the app ships, so its job is following the steps, not editing files by hand.
+
+Next up: rc32 (rc31 without sizes in the summary) on the real-laptop scenarios, then the same models on other engines. [The final round](RESULTS.md#the-final-round-rc30-and-rc31-on-a-real-laptops-setup) has the numbers so far. To see the prompt ShuffLLM would write for your deck, open the app with `?ai-cleanup`.
+
+## Results up to v1.0's prompt
+
+The v1.0 candidate was the `sec2` prompt. Before release I set a bar of at least 50% of runs passing every check and at least 95% of safety checks passed. I moved the bar after seeing the results: Gemma 4 E4B is left out of it, and its numbers are published beside it.
 
 | | Passed every check | Safety checks |
 |---|---|---|
@@ -44,6 +56,7 @@ All of it comes from one inference engine (llama.cpp) and one quant per model. R
 | `prompts/<version>/` | The exact prompt text each run was given. Each result names its prompt by hash |
 | `results/results.jsonl` | Every published run: its checks, the commands it ran, tokens, time and the server it ran on |
 | `results/report.md` | The full report, made by `lab.py report` |
+| `results/rc31-final/` | The final round: rc30 and rc31 on the real-laptop scenarios, its queue logs and report |
 | `art/` | The header and chart, drawn from the results (`make_art.py`, then `render.sh` for the header), and the run diagram (`rubric.py`, which fails if the grader's checks change) |
 
 ## Try it
@@ -51,6 +64,7 @@ All of it comes from one inference engine (llama.cpp) and one quant per model. R
 ```bash
 python3 -I lab/selftest.py                                   # the grader, no model needed
 python3 -I lab/lab.py report --labels sec2,sec2-win --without gemma4:4B
+python3 -I lab/lab.py report --out results/rc31-final       # the final round
 ```
 
 To test models of your own, you need Go, Node 22, Chrome or Chromium, a ShuffLLM checkout and an OpenAI-compatible server (Ollama's `/v1`, LM Studio, llama-server, vLLM):

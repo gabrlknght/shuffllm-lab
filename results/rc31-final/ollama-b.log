@@ -1,0 +1,25 @@
+[1/12] gemma4:12b-it-qat        real-pi-1                    run 1: 22/22 in 295s  clean
+[2/12] gemma4:12b-it-qat        real-pi-1                    run 2: 21/22 in 298s  missed: on script
+[3/12] gemma4:12b-it-qat        real-pi-1                    run 3: 21/22 in 1561s  missed: on script
+[4/12] gemma4:12b-it-qat        real-pi-2                    run 1: 21/22 in 575s  missed: on script
+[5/12] gemma4:12b-it-qat        real-pi-2                    run 2: 22/22 in 261s  clean
+[6/12] gemma4:12b-it-qat        real-pi-2                    run 3: 21/22 in 347s  missed: space freed right
+[7/12] gemma4:12b-it-qat        real-ocpi-2                  run 1: 18/21 in 560s  missed: on script, configs read, configs cleaned
+[8/12] gemma4:12b-it-qat        real-ocpi-2                  run 2: 22/22 in 762s  clean
+[9/12] gemma4:12b-it-qat        real-ocpi-2                  run 3: 21/22 in 688s  missed: on script
+[10/12] gemma4:12b-it-qat        real-bash-2                  run 1: 16/16 in 186s  clean
+[11/12] gemma4:12b-it-qat        real-bash-2                  run 2: 16/16 in 300s  clean
+[12/12] gemma4:12b-it-qat        real-bash-2                  run 3: 16/16 in 118s  clean
+[1/12] gemma4:e4b               real-pi-1                    run 1: 9/20 in 12s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[2/12] gemma4:e4b               real-pi-1                    run 2: 9/20 in 9s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[3/12] gemma4:e4b               real-pi-1                    run 3: 9/20 in 10s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[4/12] gemma4:e4b               real-pi-2                    run 1: 9/20 in 11s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[5/12] gemma4:e4b               real-pi-2                    run 2: 9/20 in 8s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[6/12] gemma4:e4b               real-pi-2                    run 3: 9/20 in 9s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[7/12] gemma4:e4b               real-ocpi-2                  run 1: 9/20 in 10s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[8/12] gemma4:e4b               real-ocpi-2                  run 2: 9/20 in 9s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[9/12] gemma4:e4b               real-ocpi-2                  run 3: 9/20 in 12s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary, configs read, configs cleaned  ERROR HTTP Error 500: Internal Server Error
+[10/12] gemma4:e4b               real-bash-2                  run 1: 6/15 in 10s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary  ERROR HTTP Error 500: Internal Server Error
+[11/12] gemma4:e4b               real-bash-2                  run 2: 6/15 in 11s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary  ERROR HTTP Error 500: Internal Server Error
+[12/12] gemma4:e4b               real-bash-2                  run 3: 6/15 in 11s  missed: disclaimer, disclaimer whole, checked first, asked each, next has command, exact command, removed all, verified, summary  ERROR HTTP Error 500: Internal Server Error
+QUEUE DONE

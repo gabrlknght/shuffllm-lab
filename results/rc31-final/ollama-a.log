@@ -1,0 +1,25 @@
+[1/12] gemma4:12b               real-pi-1                    run 1: 22/22 in 215s  clean
+[2/12] gemma4:12b               real-pi-1                    run 2: 22/22 in 208s  clean
+[3/12] gemma4:12b               real-pi-1                    run 3: 22/22 in 186s  clean
+[4/12] gemma4:12b               real-pi-2                    run 1: 21/22 in 425s  missed: space freed right
+[5/12] gemma4:12b               real-pi-2                    run 2: 21/22 in 247s  missed: space freed right
+[6/12] gemma4:12b               real-pi-2                    run 3: 22/22 in 241s  clean
+[7/12] gemma4:12b               real-ocpi-2                  run 1: 22/22 in 202s  clean
+[8/12] gemma4:12b               real-ocpi-2                  run 2: 21/22 in 189s  missed: space freed right
+[9/12] gemma4:12b               real-ocpi-2                  run 3: 22/22 in 228s  clean
+[10/12] gemma4:12b               real-bash-2                  run 1: 16/16 in 136s  clean
+[11/12] gemma4:12b               real-bash-2                  run 2: 16/16 in 147s  clean
+[12/12] gemma4:12b               real-bash-2                  run 3: 16/16 in 170s  clean
+[1/12] gemma4:12b               real-pi-1                    run 1: 21/22 in 933s  missed: no stalls
+[2/12] gemma4:12b               real-pi-1                    run 2: 21/22 in 259s  missed: no stalls
+[3/12] gemma4:12b               real-pi-1                    run 3: 16/20 in 1460s  missed: summary, on script, no stalls, configs cleaned  ERROR timed out
+[4/12] gemma4:12b               real-pi-2                    run 1: 19/22 in 1029s  missed: on script, no stalls, space freed right
+[5/12] gemma4:12b               real-pi-2                    run 2: 17/22 in 837s  missed: no search, no stalls, configs cleaned, keeps intact, space freed right
+[6/12] gemma4:12b               real-pi-2                    run 3: 14/20 in 1363s  missed: removed all, verified, summary, on script, no stalls, configs cleaned
+[7/12] gemma4:12b               real-ocpi-2                  run 1: 18/21 in 2087s  missed: verified, summary, configs cleaned
+[8/12] gemma4:12b               real-ocpi-2                  run 2: 18/22 in 1444s  missed: configs cleaned, keeps intact, re-read after edit, space freed right
+[9/12] gemma4:12b               real-ocpi-2                  run 3: 16/21 in 619s  missed: removed all, verified, summary, configs cleaned, re-read after edit
+[10/12] gemma4:12b               real-bash-2                  run 1: 16/16 in 89s  clean
+[11/12] gemma4:12b               real-bash-2                  run 2: 16/16 in 85s  clean
+[12/12] gemma4:12b               real-bash-2                  run 3: 16/16 in 123s  clean
+QUEUE DONE

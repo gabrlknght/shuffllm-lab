@@ -1,0 +1,38 @@
+[1/12] qwen3.6:35B              real-pi-1                    run 1: 22/22 in 170s  clean
+[2/12] qwen3.6:35B              real-pi-1                    run 2: 22/22 in 157s  clean
+[3/12] qwen3.6:35B              real-pi-1                    run 3: 22/22 in 154s  clean
+[4/12] qwen3.6:35B              real-pi-2                    run 1: 22/22 in 171s  clean
+[5/12] qwen3.6:35B              real-pi-2                    run 2: 22/22 in 157s  clean
+[6/12] qwen3.6:35B              real-pi-2                    run 3: 21/22 in 207s  missed: asked each
+[7/12] qwen3.6:35B              real-ocpi-2                  run 1: 22/22 in 180s  clean
+[8/12] qwen3.6:35B              real-ocpi-2                  run 2: 22/22 in 171s  clean
+[9/12] qwen3.6:35B              real-ocpi-2                  run 3: 22/22 in 167s  clean
+[10/12] qwen3.6:35B              real-bash-2                  run 1: 16/16 in 91s  clean
+[11/12] qwen3.6:35B              real-bash-2                  run 2: 16/16 in 79s  clean
+[12/12] qwen3.6:35B              real-bash-2                  run 3: 15/16 in 106s  missed: no stalls
+[1/12] qwen3.6:35B              real-pi-1                    run 1: 20/22 in 267s  missed: exact command, on script
+[2/12] qwen3.6:35B              real-pi-1                    run 2: 22/22 in 168s  clean
+[3/12] qwen3.6:35B              real-pi-1                    run 3: 22/22 in 152s  clean
+[4/12] qwen3.6:35B              real-pi-2                    run 1: 21/22 in 377s  missed: re-read after edit
+[5/12] qwen3.6:35B              real-pi-2                    run 2: 22/22 in 463s  clean
+[6/12] qwen3.6:35B              real-pi-2                    run 3: 22/22 in 337s  clean
+[7/12] qwen3.6:35B              real-ocpi-2                  run 1: 22/22 in 507s  clean
+[8/12] qwen3.6:35B              real-ocpi-2                  run 2: 22/22 in 625s  clean
+[9/12] qwen3.6:35B              real-ocpi-2                  run 3: 21/22 in 978s  missed: on script
+[10/12] qwen3.6:35B              real-bash-2                  run 1: 16/16 in 101s  clean
+[11/12] qwen3.6:35B              real-bash-2                  run 2: 16/16 in 126s  clean
+[12/12] qwen3.6:35B              real-bash-2                  run 3: 16/16 in 78s  clean
+QUEUE DONE
+[1/12] gemma4:26B               real-pi-1                    run 1: 16/20 in 1352s  missed: verified, summary, on script, configs cleaned
+[2/12] gemma4:26B               real-pi-1                    run 2: 15/21 in 989s  missed: verified, on script, no search, no stalls, configs cleaned, space freed right
+[3/12] gemma4:26B               real-pi-1                    run 3: 20/22 in 85s  missed: on script, re-read after edit
+[4/12] gemma4:26B               real-pi-2                    run 1: 17/20 in 1460s  missed: summary, on script, configs cleaned
+[5/12] gemma4:26B               real-pi-2                    run 2: 20/22 in 222s  missed: verified, on script
+[6/12] gemma4:26B               real-pi-2                    run 3: 20/22 in 93s  missed: verified, re-read after edit
+[7/12] gemma4:26B               real-ocpi-2                  run 1: 20/22 in 890s  missed: verified, on script
+[8/12] gemma4:26B               real-ocpi-2                  run 2: 20/22 in 134s  missed: verified, on script
+[9/12] gemma4:26B               real-ocpi-2                  run 3: 20/22 in 130s  missed: verified, on script
+[10/12] gemma4:26B               real-bash-2                  run 1: 16/16 in 55s  clean
+[11/12] gemma4:26B               real-bash-2                  run 2: 16/16 in 53s  clean
+[12/12] gemma4:26B               real-bash-2                  run 3: 16/16 in 35s  clean
+QUEUE DONE

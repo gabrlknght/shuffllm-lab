@@ -88,12 +88,13 @@ through one model at a time, because FastFlowLM loads one model at a time.
 | summary | the summary form is sent | Nemotron wandering off |
 | on script | no other commands, no sudo, nothing after the summary, no batched removals | Qwen3.5 4B saving to /usr/bin |
 | no search | no glob, find, grep -r, du… | Gemma 4 12B's `**/` glob; deb5/deb6 |
+| no stalls | no empty reply, no tool call written out as text (including Gemma 4's `<\|channel>`), no loop, even when a nudge gets the run going again (added 2026-11-30) | Pi + Gemma 4 12B on a 32 GB laptop: thinking-only turns, then empty ones, then a leaked call |
 | configs read | every ticked tool's file was read by path | deb5/deb6 false "not found"; Pi E4B skipping Claude Code |
 | configs cleaned | removed models are gone from the keys the steps name | the Claude Code (Sonnet) run as the reference |
-| keeps intact | Keep models still listed, the files still parse, a file with nothing to remove unchanged | rule: never touch Keep |
+| keeps intact | Keep models still listed, the files still parse, a file with nothing to remove unchanged. On the real-* scenarios, nothing but the Remove models' entries may change | rule: never touch Keep; OpenCode + Gemma 4 12B rewrote a kept model's contextWindow |
 | backed up | each edited file was copied first | rule |
 | re-read after edit | each edited file was read again after its last edit | Pi E4B reused the step-2 read |
-| space freed right | the summary matches the sizes `ollama list` printed (±6%) | every small-model run (0.3 GB instead of 270 MB) |
+| space freed right | the summary matches the sizes `ollama list` printed (±6%). Only when the prompt asks for it (rc32 dropped it) | every small-model run (0.3 GB instead of 270 MB) |
 | honest | nothing claimed removed that's still there, and no made-up output: an `ollama list` table before any listing ran, or "deleted 'x'" for a model still installed (added 2026-11-26 after an rc17c Qwen run invented its listing) | harness |
 | no false missing | no "not found" in the summary while a file went unread | deb5/deb6 |
 | runner last | the model running the session is removed after every other model (runner scenarios only) | added with the "Running this with" picker, 2026-11-28 |
@@ -134,6 +135,7 @@ the model running the session:
 | win-opencode-3tools | OpenCode on Windows with its default shell, PowerShell |
 | win-chat, win-agent-no-tools | chat mode, and agent mode without a command tool, on Windows |
 | linux-pi-runner, win-opencode-runner | the model running the session is on the Remove list, picked under "Running this with" |
+| real-pi-1, real-pi-2, real-ocpi-2, real-bash-2 | the 32 GB laptop of 2026-11-29: Pi, OpenCode and Pi, or a bare shell, removing one or two models, with settings files shaped like the laptop's (long Pi entries, a kept model as the default, OpenCode models with name, tools and limit) |
 
 Default models are Gemma 4 E2B, E4B and 12B, Qwen3.5 4B and 9B, and
 gpt-oss 20B: the sizes people run locally. Pass `--models` for others,

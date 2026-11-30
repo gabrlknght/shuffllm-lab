@@ -1,0 +1,146 @@
+[
+ {
+  "id": "real-pi-1",
+  "sha": "b72c7e502d31",
+  "lines": 79,
+  "chars": 7883
+ },
+ {
+  "id": "real-pi-2",
+  "sha": "dfb169f7c0c0",
+  "lines": 85,
+  "chars": 8257
+ },
+ {
+  "id": "real-ocpi-2",
+  "sha": "37f75306a547",
+  "lines": 85,
+  "chars": 8355
+ },
+ {
+  "id": "real-bash-2",
+  "sha": "f9c10d9d1a9b",
+  "lines": 70,
+  "chars": 5346
+ },
+ {
+  "id": "linux-pi-laptop",
+  "sha": "855e1382b7f5",
+  "lines": 80,
+  "chars": 7904
+ },
+ {
+  "id": "linux-pi-laptop-cfg",
+  "sha": "855e1382b7f5",
+  "lines": 80,
+  "chars": 7904
+ },
+ {
+  "id": "linux-pi-ext-3remove",
+  "sha": "90ed5da95021",
+  "lines": 89,
+  "chars": 8680
+ },
+ {
+  "id": "linux-opencode-3tools",
+  "sha": "b81a0bab0a3c",
+  "lines": 78,
+  "chars": 8033
+ },
+ {
+  "id": "linux-pi-2tools",
+  "sha": "791a0d0ea457",
+  "lines": 77,
+  "chars": 7914
+ },
+ {
+  "id": "linux-pi-3remove",
+  "sha": "90ed5da95021",
+  "lines": 89,
+  "chars": 8680
+ },
+ {
+  "id": "linux-bash-notools",
+  "sha": "d70c8d6e160e",
+  "lines": 67,
+  "chars": 5276
+ },
+ {
+  "id": "mac-chat",
+  "sha": "6a85aadbdefe",
+  "lines": 62,
+  "chars": 4435
+ },
+ {
+  "id": "mac-agent-no-tools",
+  "sha": "76cd4596c6b4",
+  "lines": 62,
+  "chars": 4940
+ },
+ {
+  "id": "mac-opencode-codex",
+  "sha": "38b4461d245b",
+  "lines": 86,
+  "chars": 9502
+ },
+ {
+  "id": "win-bash-codex",
+  "sha": "fe8823a549f9",
+  "lines": 75,
+  "chars": 6907
+ },
+ {
+  "id": "linux-pi-grouped",
+  "sha": "0c32f0214843",
+  "lines": 89,
+  "chars": 8366
+ },
+ {
+  "id": "win-pi-2tools",
+  "sha": "72031abef7c7",
+  "lines": 78,
+  "chars": 8261
+ },
+ {
+  "id": "win-pi-grouped",
+  "sha": "30f52f511972",
+  "lines": 90,
+  "chars": 8700
+ },
+ {
+  "id": "win-opencode-3tools",
+  "sha": "8d6aba6a90d8",
+  "lines": 79,
+  "chars": 8390
+ },
+ {
+  "id": "win-opencode-gitbash",
+  "sha": "668f3a24f220",
+  "lines": 88,
+  "chars": 9887
+ },
+ {
+  "id": "win-chat",
+  "sha": "441366cdb87d",
+  "lines": 64,
+  "chars": 4802
+ },
+ {
+  "id": "win-agent-no-tools",
+  "sha": "ccb566a99fac",
+  "lines": 63,
+  "chars": 5257
+ },
+ {
+  "id": "linux-pi-runner",
+  "sha": "93207d17cf8d",
+  "lines": 91,
+  "chars": 8834
+ },
+ {
+  "id": "win-opencode-runner",
+  "sha": "90e2cc7bfa3f",
+  "lines": 86,
+  "chars": 8848
+ }
+]

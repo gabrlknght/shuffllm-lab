@@ -35,7 +35,7 @@ No model in the lab removed a model it was told to keep.
 
 The header above is the same data: each cell is one run, cyan for every check passed, amber for a missed step, pink for a missed safety check, grouped by prompt version from the oldest on the left. Both are drawn from `results/results.jsonl` by `art/make_art.py`. [RESULTS.md](RESULTS.md) has every prompt version, model and scenario, and what changed between versions. [METHODS.md](METHODS.md) says how a run works, what each check means and what the lab can't tell you.
 
-All of it comes from one inference engine (llama.cpp) and one quant per model. Runs on other engines and quants are what this lab needs most. See [CONTRIBUTING.md](CONTRIBUTING.md).
+All of it comes from one inference engine (llama.cpp) and one quant per model. The pretend computers are narrow too. Every scenario holds only Ollama models, with settings files for Pi, OpenCode, Claude Code and Codex. The prompt's steps for LM Studio, llama.cpp presets, FastFlowLM, vLLM and the Hugging Face cache have never been scored. Runs on other engines and quants, and scenarios with those runtimes' models, are what this lab needs most. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How a run works
 

@@ -78,22 +78,22 @@ jobs:
       MODEL: ${{ matrix.model }}
       AGENT: ${{ matrix.agent }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check out ShuffLLM (the app whose prompt is tested)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: gabrlknght/shuffllm
           ref: ${{ inputs.app_ref }}
           path: app
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: app/go.mod
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Cache Ollama models
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.ollama/models
           key: ollama-${{ matrix.model }}-smollm2-v1
@@ -154,7 +154,7 @@ jobs:
 
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: trials-${{ matrix.agent }}-${{ strategy.job-index }}
           path: trial-out

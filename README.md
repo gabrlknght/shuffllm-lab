@@ -6,7 +6,7 @@
 
 This repo measures it. Every version of the prompt was run here first, hundreds of times, against local models on a pretend computer, and scored on fixed checks. A version only replaced the one before it when the numbers said so. The code, the scenarios, every prompt version and every scored run are here, so you can check the claims in ShuffLLM's [TESTING.md](https://github.com/gabrlknght/shuffllm/blob/main/TESTING.md) or rerun them.
 
-**ShuffLLM v1 doesn't ship that prompt.** This lab's final round showed that large models follow it, but the small local models most people run don't, reliably enough. So v1 writes the cleanup commands itself, and you run them. This repo is where the AI cleanup keeps going, toward bringing it back for the setups that prove they can do it. See [Where this is going](#where-this-is-going).
+**ShuffLLM 0.9 doesn't ship that prompt.** This lab's final round showed that large models follow it, but the small local models most people run don't, reliably enough. So 0.9 writes the cleanup commands itself, and you run them. This repo is where the AI cleanup keeps going, toward bringing it back for the setups that prove they can do it. See [Where this is going](#where-this-is-going).
 
 ## Where this is going
 

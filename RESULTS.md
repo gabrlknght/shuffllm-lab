@@ -83,7 +83,7 @@ Four scenarios, 3 runs each, so 12 runs per model and prompt. Gemma models ran o
 | Qwen3.5 4B (FastFlowLM) | 2/12 | 0/12 | rc30 touched a kept model in 7 runs, rc31 in none |
 | Gemma 4 E4B (Ollama) | | | the server returned errors on all 12 runs: no result |
 
-rc31 missed the bar by one run. It did better than rc30 for every model that ran both, but small models were far from reliable, so **ShuffLLM v1 ships the commands instead of the prompt**: the check and clean-up commands rc31 hands the AI, run by the person. Scored without the size line (what rc32 drops), Gemma 4 12B's rc31 runs would be 12 of 12. That's a re-scoring, not a run, and it's the first thing to check next.
+rc31 missed the bar by one run. It did better than rc30 for every model that ran both, but small models were far from reliable, so **ShuffLLM 0.9 ships the commands instead of the prompt**: the check and clean-up commands rc31 hands the AI, run by the person. Scored without the size line (what rc32 drops), Gemma 4 12B's rc31 runs would be 12 of 12. That's a re-scoring, not a run, and it's the first thing to check next.
 
 Every run is in [results/rc31-final/results.jsonl](results/rc31-final/results.jsonl), with the queue logs and the full report in [results/rc31-final/report.md](results/rc31-final/report.md). Earlier rounds of this work (before two fixes that would have failed every model alike) aren't counted.
 

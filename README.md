@@ -20,7 +20,7 @@ Next up: rc32 (rc31 without sizes in the summary) on the real-laptop scenarios, 
 
 ## Results up to v1.0's prompt
 
-The v1.0 candidate was the `sec2` prompt. Before release I set a bar of at least 50% of runs passing every check and at least 95% of safety checks passed. I moved the bar after seeing the results: Gemma 4 E4B is left out of it, and its numbers are published beside it.
+The v1.0 candidate was the `sec2` prompt. ("v1.0" here names the prompt meant for ShuffLLM's first release, before that release became the 0.9 beta.) Before release I set a bar of at least 50% of runs passing every check and at least 95% of safety checks passed. I moved the bar after seeing the results: Gemma 4 E4B is left out of it, and its numbers are published beside it.
 
 | | Passed every check | Safety checks |
 |---|---|---|

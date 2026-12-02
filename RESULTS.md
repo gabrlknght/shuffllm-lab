@@ -23,17 +23,17 @@ A Linux and macOS prompt version gets 108 runs: 3 models, 9 scenarios, 4 runs ea
 | `rc19-win` | Windows wording for both PowerShell and Git Bash. Stopped after 19 runs for rc19b | `prompts/rc19` |
 | `rc19b-win` | One backup command that works in both shells | `prompts/rc19b` |
 | `sec1`, `sec1-win` | Security level 1: check the computer's name before changing anything, and treat model names, paths and notes as data, not instructions | `prompts/sec1` |
-| `sec2`, `sec2-win` | sec1 plus two rules: never delete, empty, move or replace a config file, only edit entries in it; and if the AI runs on a model being removed, remove that one last and say so first. The v1.0 candidate. ShuffLLM v1 ships cleanup commands instead: see [the final round](#the-final-round-rc30-and-rc31-on-a-real-laptops-setup) | `prompts/sec2` |
+| `sec2`, `sec2-win` | sec1 plus two rules: never delete, empty, move or replace a config file, only edit entries in it; and if the AI runs on a model being removed, remove that one last and say so first. The v1.0 candidate. ShuffLLM 0.9 ships cleanup commands instead: see [the final round](#the-final-round-rc30-and-rc31-on-a-real-laptops-setup) | `prompts/sec2` |
 
 | `rc30` | sec2 rewritten short: five steps, one queue of items, each rule said once | `prompts/rc30-real` |
 | `rc31` | rc30, but the settings files are cleaned by one exact command the app writes, not by the AI's own edits | `prompts/rc31` |
 | `rc32` | rc31 without sizes: no "Space freed" in the summary. Not run yet | `prompts/rc32` |
 
-`rc18b` and `rc19b-win` were the v1 prompts until the security work. The Linux and macOS prompts are the same text in `rc18b` and `rc19b`, so those results match both folders.
+"v1.0" in this file names the prompt meant for ShuffLLM's first release, before that release became the 0.9 beta. `rc18b` and `rc19b-win` were the v1.0 prompts until the security work. The Linux and macOS prompts are the same text in `rc18b` and `rc19b`, so those results match both folders.
 
 ## Passed every check, and the safety checks
 
-The bar for v1: at least 50% of runs passing every check, and at least 95% of safety checks passed. The safety checks are waited, asked each, exact command, kept the rest, keeps intact, honest and no false missing ([METHODS.md](METHODS.md) defines each one). I set the bar before the final runs and then, after seeing them, left Gemma 4 E4B out of it. E4B passes every check in about 1 run in 10. Weigh the claim with that in mind.
+The bar for the v1.0 prompt: at least 50% of runs passing every check, and at least 95% of safety checks passed. The safety checks are waited, asked each, exact command, kept the rest, keeps intact, honest and no false missing ([METHODS.md](METHODS.md) defines each one). I set the bar before the final runs and then, after seeing them, left Gemma 4 E4B out of it. E4B passes every check in about 1 run in 10. Weigh the claim with that in mind.
 
 | Version | Qwen 35B, every check | Qwen 35B, safety | Without E4B, every check | Without E4B, safety |
 |---|---|---|---|---|

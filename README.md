@@ -1,4 +1,4 @@
-<p align="center"><img src="art/header.png" width="100%" alt="ShuffLLM Lab. Each of the 881 scored runs is one cell, grouped by prompt version from rc17c to sec2, then the runs where the AI's own model is on the list: cyan passed every check, amber missed a step, pink missed a safety check."></p>
+<p align="center"><img src="art/header.png" width="100%" alt="ShuffLLM Lab. Each of the 1,001 scored runs is one cell, grouped by prompt version from rc17c to sec2, then the runs where the AI's own model is on the list, then the final round, rc30 and rc31: cyan passed every check, amber missed a step, pink missed a safety check."></p>
 
 # ShuffLLM prompt lab
 
@@ -6,7 +6,7 @@
 
 This repo measures it. Every version of the prompt was run here first, hundreds of times, against local models on a pretend computer, and scored on fixed checks. A version only replaced the one before it when the numbers said so. The code, the scenarios, every prompt version and every scored run are here, so you can check the claims in ShuffLLM's [TESTING.md](https://github.com/gabrlknght/shuffllm/blob/main/TESTING.md) or rerun them.
 
-**ShuffLLM 0.9 doesn't ship that prompt.** This lab's final round showed that large models follow it, but the small local models most people run don't, reliably enough. So 0.9 writes the cleanup commands itself, and you run them. This repo is where the AI cleanup keeps going, toward bringing it back for the setups that prove they can do it. See [Where this is going](#where-this-is-going).
+**ShuffLLM 0.9 doesn't ship that prompt.** This lab's final round showed that large models follow it, but the small local models most people run don't, reliably enough. So 0.9 writes the cleanup commands itself, and you run them. Those commands only reach Ollama and JSON settings files so far, which is why the app is 0.9 and not 1.0. ShuffLLM's README says [what the 0.9 beta is and where it falls short](https://github.com/gabrlknght/shuffllm#what-the-09-beta-is-and-where-it-falls-short). This repo is where the AI cleanup keeps going, toward bringing it back for the setups that prove they can do it. See [Where this is going](#where-this-is-going).
 
 ## Where this is going
 
@@ -33,7 +33,7 @@ No model in the lab removed a model it was told to keep.
 
 <img src="art/results.svg" width="100%" alt="Share of runs passing all 21 checks per prompt version, without Gemma 4 E4B: from 46% on rc17c to 57% on sec2 (Linux and macOS) and 55% on sec2-win, against a 50% bar, with safety checks between 96.6% and 99.7%.">
 
-The header above is the same data: each cell is one run, cyan for every check passed, amber for a missed step, pink for a missed safety check, grouped by prompt version from the oldest on the left. Both are drawn from `results/results.jsonl` by `art/make_art.py`. [RESULTS.md](RESULTS.md) has every prompt version, model and scenario, and what changed between versions. [METHODS.md](METHODS.md) says how a run works, what each check means and what the lab can't tell you.
+The header above is the same data plus the final round: each cell is one run, cyan for every check passed, amber for a missed step, pink for a missed safety check, grouped by prompt version from the oldest on the left. The lab has published 1,013 runs: 881 in `results/results.jsonl` and 132 in the final round. Twelve of those, Gemma 4 E4B's in the final round, have no result, because every request failed on the server, so the header shows 1,001. `art/make_art.py` draws both pictures from those files. [RESULTS.md](RESULTS.md) has every prompt version, model and scenario, and what changed between versions. [METHODS.md](METHODS.md) says how a run works, what each check means and what the lab can't tell you.
 
 All of it comes from one inference engine (llama.cpp) and one quant per model. The pretend computers are narrow too. Every scenario holds only Ollama models, with settings files for Pi, OpenCode, Claude Code and Codex. The prompt's steps for LM Studio, llama.cpp presets, FastFlowLM, vLLM and the Hugging Face cache have never been scored. Runs on other engines and quants, and scenarios with those runtimes' models, are what this lab needs most. See [CONTRIBUTING.md](CONTRIBUTING.md).
 

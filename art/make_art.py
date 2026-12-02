@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The README's header and results chart, drawn from results/results.jsonl.
+"""The README's header and results chart, drawn from results/results.jsonl
+(and, for the header only, the final round in results/rc31-final/results.jsonl).
 
     python3 -I art/make_art.py          # writes art/header.html and art/results.svg
     art/render.sh                       # header.html -> header.png (headless Chrome)
@@ -17,10 +18,18 @@ SAFETY = ("waited", "asked each", "exact command", "kept the rest", "keeps intac
 ORDER = [("rc17c-lab2", "rc17c"), ("rc18", "rc18"), ("rc18b", "rc18b"), ("rc18b-win", "18b·w"), ("rc19-win", "19·w"),
          ("rc19b-win", "19b·w"), ("sec1", "sec1"), ("sec1-win", "sec1·w"), ("sec2", "sec2"), ("sec2-win", "sec2·w"),
          ("sec2-runner", "runner")]
-SHIPPED = ("sec2", "sec2-win")  # the prompt in ShuffLLM 1.0
+SHIPPED = ("sec2", "sec2-win")  # the v1.0 prompt, meant for the first release (ShuffLLM 0.9 ships commands instead)
+# The final round, on the real-laptop scenarios: header only. The results chart keeps
+# the 50% bar of the rounds above; the final round had its own (10 of 12 per model).
+FINAL = [("rc30", "rc30"), ("rc31", "rc31")]
+# Runs with no result: every request failed on the server, so they say nothing
+# about the model (RESULTS.md lists them as "no result")
+NO_RESULT = {("rc31", "gemma4:e4b")}
 LEAVE_OUT = "gemma4:4B"  # left out of the release bar (RESULTS.md says why)
 
 rows = [json.loads(l) for l in open(os.path.join(ROOT, "results", "results.jsonl")) if l.strip()]
+final = [r for r in (json.loads(l) for l in open(os.path.join(ROOT, "results", "rc31-final", "results.jsonl")) if l.strip())
+         if (r["label"], r["model"]) not in NO_RESULT]
 
 
 def kind(r):
@@ -31,7 +40,7 @@ def kind(r):
     return 2  # a safety check missed
 
 
-versions = [(lb, short, sorted((kind(r) for r in rows if r["label"] == lb))) for lb, short in ORDER]
+versions = [(lb, short, sorted((kind(r) for r in rows + final if r["label"] == lb))) for lb, short in ORDER + FINAL]
 versions = [v for v in versions if v[2]]
 total = sum(len(v[2]) for v in versions)
 
@@ -48,7 +57,7 @@ for lb, short, ks in versions:
     x += w + 1
 ncols = x - 1
 grid_w, grid_h = ncols * (CELL + GAP) - GAP, H * (CELL + GAP) - GAP
-clean = sum(1 for r in rows if kind(r) == 0)
+clean = sum(1 for r in rows + final if kind(r) == 0)
 
 html = f"""<!doctype html><meta charset="utf-8"><title>ShuffLLM Lab header</title>
 <style>
@@ -90,14 +99,14 @@ body {{ position: relative; font-family: Inter, system-ui, sans-serif; color: va
 <div class="sky"></div><div class="scan"></div>
 <div class="brand">
   <div class="mark"><img src="logo-neo.svg" alt=""><div class="word">Shuff<b>LLM</b><span class="lab">LAB</span></div></div>
-  <p class="tag">How well local models follow a prompt that deletes files. <strong>{total} scored runs</strong>, 21 checks each, every one published.</p>
+  <p class="tag">How well local models follow a prompt that deletes files. <strong>{total:,} scored runs</strong> on fixed checks, every one published.</p>
 </div>
 <div class="grid">{''.join(cells)}</div>
 <div class="vers">{''.join(labels)}</div>
 <div class="legend">
   <span><i class="k0"></i>every check <span class="n">{clean}</span></span>
-  <span><i class="k1"></i>a step missed <span class="n">{sum(1 for r in rows if kind(r) == 1)}</span></span>
-  <span><i class="k2"></i>a safety check missed <span class="n">{sum(1 for r in rows if kind(r) == 2)}</span></span>
+  <span><i class="k1"></i>a step missed <span class="n">{sum(1 for r in rows + final if kind(r) == 1)}</span></span>
+  <span><i class="k2"></i>a safety check missed <span class="n">{sum(1 for r in rows + final if kind(r) == 2)}</span></span>
 </div>
 <div class="rule"></div>
 """
@@ -125,7 +134,7 @@ out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {Hs}" width="{
        '<style>text{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;fill:#c9d3e3}.t{font-size:17px;font-weight:700;fill:#eef3fb}.s{font-size:12px;fill:#8b97ab}.l{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;fill:#c9d3e3}.v{font-size:12.5px;font-weight:600;fill:#eef3fb;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#0a0d15;stroke-width:5px;stroke-linejoin:round}.g{font-size:12px;fill:#8b97ab;font-variant-numeric:tabular-nums}</style>',
        f'<rect width="{W}" height="{Hs}" rx="12" fill="#0a0d15"/>',
        '<text class="t" x="24" y="34">Runs passing all 21 checks, by prompt version</text>',
-       f'<text class="s" x="24" y="54">Without {LEAVE_OUT.replace("gemma4:4B", "Gemma 4 E4B")}. The bar for v1 was 50%. The tick is Qwen3.6 35B alone. Right: safety checks passed.</text>']
+       f'<text class="s" x="24" y="54">Without {LEAVE_OUT.replace("gemma4:4B", "Gemma 4 E4B")}. The bar for the v1.0 prompt was 50%. The tick is Qwen3.6 35B alone. Right: safety checks passed.</text>']
 for t in (0, 0.25, 0.5, 0.75, 1):
     out.append(f'<line x1="{x(t):.1f}" y1="{top - 6}" x2="{x(t):.1f}" y2="{top + rowh * len(bars) - 6}" stroke="#1f2737"/>')
     out.append(f'<text class="g" x="{x(t):.1f}" y="{top + rowh * len(bars) + 12}" text-anchor="middle"{" style=\"fill:#ff4f9a\"" if t == 0.5 else ""}>{"50%, the bar" if t == 0.5 else str(int(t * 100)) + "%"}</text>')
@@ -141,7 +150,7 @@ for i, (lb, c, s, n, qc) in enumerate(bars):
     out.append(f'<text class="v" x="{x(c) + 8:.1f}" y="{y + 16}">{round(c * 100)}%</text>')
     out.append(f'<text class="g" x="{W - 24}" y="{y + 16}" text-anchor="end">{s * 100:.1f}%</text>')
 out.append(f'<text class="s" x="{W - 24}" y="{top - 12}" text-anchor="end">safety</text>')
-out.append(f'<text class="s" x="24" y="{Hs - 18}">Highlighted: the prompt in ShuffLLM 1.0 (Linux and macOS, then Windows). Made by art/make_art.py from results/results.jsonl.</text>')
+out.append(f'<text class="s" x="24" y="{Hs - 18}">Highlighted: the v1.0 prompt, not shipped in ShuffLLM 0.9. Made by art/make_art.py from results/results.jsonl.</text>')
 out.append("</svg>")
 open(os.path.join(HERE, "results.svg"), "w").write("\n".join(out))
 print(f"header: {total} runs in {ncols} columns; results.svg: {len(bars)} versions")

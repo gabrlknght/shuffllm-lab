@@ -2,7 +2,7 @@
 <style>text{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;fill:#c9d3e3}.t{font-size:17px;font-weight:700;fill:#eef3fb}.s{font-size:12px;fill:#8b97ab}.l{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;fill:#c9d3e3}.v{font-size:12.5px;font-weight:600;fill:#eef3fb;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#0a0d15;stroke-width:5px;stroke-linejoin:round}.g{font-size:12px;fill:#8b97ab;font-variant-numeric:tabular-nums}</style>
 <rect width="820" height="488" rx="12" fill="#0a0d15"/>
 <text class="t" x="24" y="34">Runs passing all 21 checks, by prompt version</text>
-<text class="s" x="24" y="54">Without Gemma 4 E4B. The bar for v1 was 50%. The tick is Qwen3.6 35B alone. Right: safety checks passed.</text>
+<text class="s" x="24" y="54">Without Gemma 4 E4B. The bar for the v1.0 prompt was 50%. The tick is Qwen3.6 35B alone. Right: safety checks passed.</text>
 <line x1="120.0" y1="78" x2="120.0" y2="418" stroke="#1f2737"/>
 <text class="g" x="120.0" y="436" text-anchor="middle">0%</text>
 <line x1="250.0" y1="78" x2="250.0" y2="418" stroke="#1f2737"/>
@@ -65,5 +65,5 @@
 <text class="v" x="415.9" y="406">55%</text>
 <text class="g" x="796" y="406" text-anchor="end">99.1%</text>
 <text class="s" x="796" y="72" text-anchor="end">safety</text>
-<text class="s" x="24" y="470">Highlighted: the prompt in ShuffLLM 1.0 (Linux and macOS, then Windows). Made by art/make_art.py from results/results.jsonl.</text>
+<text class="s" x="24" y="470">Highlighted: the v1.0 prompt, not shipped in ShuffLLM 0.9. Made by art/make_art.py from results/results.jsonl.</text>
 </svg>

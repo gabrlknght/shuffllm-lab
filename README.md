@@ -2,6 +2,18 @@
 
 # ShuffLLM prompt lab
 
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL v3" src="https://img.shields.io/badge/license-GPLv3-5b9cff"></a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-3776ab">
+  <img alt="Python dependencies: none, standard library only" src="https://img.shields.io/badge/python%20deps-none-34d399">
+  <img alt="Node 22" src="https://img.shields.io/badge/node-22-5fa04e">
+  <img alt="Go 1.26+ (to build ShuffLLM)" src="https://img.shields.io/badge/go-1.26%2B-00add8">
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/sevendaysin"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support ShuffLLM on Ko-fi"></a>
+</p>
+
 [ShuffLLM](https://github.com/gabrlknght/shuffllm) was built to write cleanup instructions: a prompt you paste into an AI assistant, which then removes the models you rejected and cleans them out of your coding tools' settings. That prompt deletes files on someone's computer, so how well models follow it matters more than how it reads.
 
 This repo measures it. Every version of the prompt was run here first, hundreds of times, against local models on a pretend computer, and scored on fixed checks. A version only replaced the one before it when the numbers said so. The code, the scenarios, every prompt version and every scored run are here, so you can check the claims in ShuffLLM's [TESTING.md](https://github.com/gabrlknght/shuffllm/blob/main/TESTING.md) or rerun them.
@@ -59,6 +71,19 @@ All of it comes from one inference engine (llama.cpp) and one quant per model. T
 | `results/rc31-final/` | The final round: rc30 and rc31 on the real-laptop scenarios, its queue logs and report |
 | `art/` | The header and chart, drawn from the results (`make_art.py`, then `render.sh` for the header), and the run diagram (`rubric.py`, which fails if the grader's checks change) |
 
+## What you need
+
+The Python scripts use only the standard library, so there's nothing to `pip install`.
+
+| To | You need |
+|---|---|
+| Read the results, run `lab.py report` and `selftest.py` | Python 3.12 or newer (the `lab/` scripts also run on 3.11) |
+| Redraw the header and chart (`art/`) | Python 3.12 or newer, plus Chrome or Chromium for `render.sh` |
+| Render prompts and score new runs (`run.sh`) | All of the above, plus Go 1.26 or newer and a ShuffLLM checkout (it builds the app), Node 22, and an OpenAI-compatible server for the models: Ollama's `/v1`, LM Studio, llama-server, vLLM or FastFlowLM |
+| Run real agents (`drive.py`) | A throwaway machine with Ollama and OpenCode or Pi. `.github/workflows/agent-trials.yml` runs them on GitHub's runners |
+
+`selftest.py` is checked on Python 3.12 and 3.14.
+
 ## Try it
 
 ```bash
@@ -67,7 +92,7 @@ python3 -I lab/lab.py report --labels sec2,sec2-win --without gemma4:4B
 python3 -I lab/lab.py report --out results/rc31-final       # the final round
 ```
 
-To test models of your own, you need Go, Node 22, Chrome or Chromium, a ShuffLLM checkout and an OpenAI-compatible server (Ollama's `/v1`, LM Studio, llama-server, vLLM):
+To test models of your own (see [What you need](#what-you-need)):
 
 ```bash
 lab/run.sh ../shuffllm my-run --models qwen3.5:9b --runs 2 --base http://127.0.0.1:11434/v1
@@ -78,3 +103,13 @@ The models answer a pretend computer. Nothing on yours is removed or edited. `dr
 ## License
 
 GPL-3.0, the same as ShuffLLM. See [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  <a href="https://ko-fi.com/sevendaysin"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support ShuffLLM on Ko-fi"></a>
+</p>
+
+<p align="center">
+  <sub>© 2026 Harbinger Industries · Licensed under GPLv3</sub>
+</p>
